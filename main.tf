@@ -7,13 +7,13 @@ module "vpc" {
 }
 
 
-data "aws_ssm_parameter" "amazon_linux_2" {
-  name = "/aws/service/ami-amazon-linux-latest/amzn2-ami-hvm-x86_64-gp2"
+data "aws_ssm_parameter" "amazon_linux_2023" {
+  name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
 }
 
 resource "aws_launch_template" "default" {
 
-  image_id      = data.aws_ssm_parameter.amazon_linux_2.value
+  image_id      = data.aws_ssm_parameter.amazon_linux_2023.value
   instance_type = "t3.small"
   vpc_security_group_ids = [
     module.vpc.sg_allow_egress,
@@ -28,7 +28,7 @@ resource "aws_launch_template" "default" {
   user_data = base64encode(<<-EOF
 #!/bin/bash
 
-amazon-linux-extras install -y nginx1
+dnf install -y nginx
 systemctl enable nginx
 systemctl start nginx
 EOF
